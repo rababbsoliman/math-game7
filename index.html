@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار الرياضيات - الصف السابع</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #2575fc;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #3498db;
+        }
+        
+        .lesson-tag {
+            background: #3498db;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        
+        .question-container {
+            margin: 20px 0;
+        }
+        
+        .question-number {
+            color: #2c3e50;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .question-text {
+            font-size: 1.2em;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-right: 5px solid #3498db;
+        }
+        
+        .options-container {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            padding: 15px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-color: #3498db;
+        }
+        
+        .option-label {
+            width: 35px;
+            height: 35px;
+            background: #3498db;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 15px;
+            font-weight: bold;
+        }
+        
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+            animation: pulse 0.5s;
+        }
+        
+        .option.wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+            animation: shake 0.5s;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        .feedback {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: bold;
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .feedback.correct {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+        
+        .feedback.wrong {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+        
+        .progress-container {
+            width: 100%;
+            background: #ecf0f1;
+            height: 12px;
+            border-radius: 6px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .score-container {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .score-value {
+            font-size: 3em;
+            color: #3498db;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .star {
+            position: absolute;
+            color: gold;
+            font-size: 24px;
+            animation: starAnimation 1s ease-out;
+        }
+        
+        @keyframes starAnimation {
+            0% { transform: scale(0) rotate(0deg); opacity: 0; }
+            50% { transform: scale(1.5) rotate(180deg); opacity: 1; }
+            100% { transform: scale(0) rotate(360deg); opacity: 0; }
+        }
+        
+        .start-screen {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .start-screen h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        
+        .start-screen p {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .sound-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 0.9em;
+        }
+        
+        .sound-btn.active {
+            background: #2ecc71;
+        }
+        
+        .difficulty-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-right: 10px;
+        }
+        
+        .easy { background: #2ecc71; color: white; }
+        .medium { background: #f39c12; color: white; }
+        .hard { background: #e74c3c; color: white; }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 1.5em;
+            }
+            
+            .question-text {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- شاشة البداية -->
+        <div class="start-screen" id="start-screen">
+            <h2>مرحباً في اختبار الرياضيات التفاعلي</h2>
+            <p>اختبار يتكون من 10 أسئلة في التعبيرات الجبرية والمتتاليات للصف السابع</p>
+            <p>قم بتمكين الصوت للحصول على تجربة كاملة مع المؤثرات الصوتية</p>
+            <div>
+                <button class="sound-btn" id="enable-sound">🎵 تمكين الصوت</button>
+                <button class="sound-btn active" id="disable-sound">🔇 إيقاف الصوت</button>
+            </div>
+            <button class="btn" id="start-btn" style="margin-top: 30px;">بدء الاختبار</button>
+        </div>
+        
+        <!-- شاشة الاختبار -->
+        <div id="test-screen" class="hidden">
+            <div class="header">
+                <h1>اختبار الرياضيات التفاعلي</h1>
+                <p>الوحدة 5: التعبيرات الجبرية والمتتاليات</p>
+                <div class="lesson-tag" id="lesson-tag">الدرس 1</div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            
+            <div id="question-container">
+                <div class="question-number" id="question-number">سؤال 1 من 10</div>
+                <div class="question-text" id="question-text">
+                    <span id="difficulty-tag" class="difficulty-tag easy">سهل</span>
+                    <span id="question-content">ما هو التعبير الجبري؟</span>
+                </div>
+                
+                <div class="options-container" id="options-container">
+                    <!-- سيتم تعبئة الخيارات هنا -->
+                </div>
+                
+                <div class="feedback" id="feedback"></div>
+            </div>
+            
+            <div class="score-container" id="score-container">
+                <h2>تهانينا! لقد أكملت الاختبار</h2>
+                <div class="score-value" id="score-value">0/10</div>
+                <div id="score-message"></div>
+                <button class="btn" id="restart-btn">إعادة الاختبار</button>
+            </div>
+            
+            <div class="stars" id="stars"></div>
+        </div>
+    </div>
+
+    <script>
+        // الأسئلة مع 10 أسئلة (5 جديدة)
+        const questions = [
+            {
+                lesson: "الدرس 1: التعبيرات الجبرية",
+                question: "ما هو التعبير الجبري؟",
+                options: [
+                    "عبارة تحتوي على أرقام فقط",
+                    "عبارة تحتوي على أرقام ومتغيرات",
+                    "عبارة تحتوي على عمليات حسابية فقط",
+                    "عبارة تحتوي على أرقام وعمليات حسابية"
+                ],
+                correct: 1,
+                difficulty: "سهل"
+            },
+            {
+                lesson: "الدرس 1: التعبيرات الجبرية",
+                question: "في التعبير 6d، ما هو المعامل؟",
+                options: ["d", "6", "6d", "لا يوجد معامل"],
+                correct: 1,
+                difficulty: "سهل"
+            },
+            {
+                lesson: "الدرس 1: التعبيرات الجبرية",
+                question: "إذا كانت n = -4، فما قيمة 2(n + 3)؟",
+                options: ["-2", "2", "-14", "14"],
+                correct: 0,
+                difficulty: "متوسط"
+            },
+            {
+                lesson: "الدرس 1: التعبيرات الجبرية",
+                question: "إذا كانت v = 3 و w = 5، فما قيمة 8w - 2v؟",
+                options: ["34", "26", "14", "46"],
+                correct: 0,
+                difficulty: "متوسط"
+            },
+            {
+                lesson: "الدرس 1: التعبيرات الجبرية",
+                question: "ما هو ترتيب العمليات الحسابية الصحيح؟",
+                options: [
+                    "الجمع والطرح ثم الضرب والقسمة",
+                    "الأقواس ثم الأسس ثم الضرب والقسمة ثم الجمع والطرح",
+                    "الضرب والقسمة ثم الجمع والطرح ثم الأقواس",
+                    "من اليمين إلى اليسار بغض النظر عن نوع العملية"
+                ],
+                correct: 1,
+                difficulty: "متوسط"
+            },
+            {
+                lesson: "الدرس 2: المتتاليات",
+                question: "ما هي المتتالية الحسابية؟",
+                options: [
+                    "متتالية يكون الفرق بين حدودها ثابتاً",
+                    "متتالية تكون فيها النسبة بين حدودها ثابتة",
+                    "متتالية عشوائية من الأعداد",
+                    "متتالية من الأعداد الأولية فقط"
+                ],
+                correct: 0,
+                difficulty: "سهل"
+            },
+            {
+                lesson: "الدرس 2: المتتاليات",
+                question: "ما الحدود الثلاثة التالية في المتتالية: 0، 9، 18، 27، ...؟",
+                options: [
+                    "36، 45، 54",
+                    "35، 44، 53",
+                    "28، 29، 30",
+                    "30، 33، 36"
+                ],
+                correct: 0,
+                difficulty: "متوسط"
+            },
+            {
+                lesson: "الدرس 2: المتتاليات",
+                question: "إذا كان التعبير الجبري للمتتالية هو 5n، فما قيمة الحد العاشر؟",
+                options: ["5", "10", "50", "15"],
+                correct: 2,
+                difficulty: "متوسط"
+            },
+            {
+                lesson: "الدرس 2: المتتاليات",
+                question: "في متتالية تضع دجاء صوراً، تضع 5 صور في الصفحة الأولى، و5 في الثانية، وهكذا. كم صورة ستضع في 20 صفحة؟",
+                options: ["100", "95", "105", "90"],
+                correct: 0,
+                difficulty: "تفكير"
+            },
+            {
+                lesson: "الدرس 2: المتتاليات",
+                question: "كدست غاية صناديق السدائل الورقية في متجر: 3 صناديق في الدقيقة الأولى، 6 في الثانية، 9 في الثالثة. كم صندوقاً ستعرض بعد 45 دقيقة؟",
+                options: ["135", "90", "120", "150"],
+                correct: 0,
+                difficulty: "تفكير"
+            },
+            {
+                lesson: "الدرس 1: التعبيرات الجبرية",
+                question: "إذا كانت c = 8 و d = -5، فما قيمة التعبير 2c - 4d؟",
+                options: ["-4", "4", "36", "-36"],
+                correct: 2,
+                difficulty: "متوسط"
+            },
+            {
+                lesson: "الدرس 1: التعبيرات الجبرية",
+                question: "يمكن استخدام التعبير F - 32 لتحويل درجة الحرارة من فهرنهايت إلى مئوية. في هذا التعبير، ماذا يمثل المتغير F؟",
+                options: [
+                    "درجة الحرارة بالمئوية",
+                    "درجة الحرارة بالفهرنهايت",
+                    "رقم ثابت",
+                    "معامل التحويل"
+                ],
+                correct: 1,
+                difficulty: "سهل"
+            },
+            {
+                lesson: "الدرس 1: التعبيرات الجبرية",
+                question: "إذا كانت m = 2، n = 6، p = -4، فما قيمة التعبير n² + 5؟",
+                options: ["41", "11", "36", "31"],
+                correct: 0,
+                difficulty: "متوسط"
+            },
+            {
+                lesson: "مختلط",
+                question: "ما قيمة 3³؟",
+                options: ["9", "27", "6", "81"],
+                correct: 1,
+                difficulty: "سهل"
+            },
+            {
+                lesson: "مختلط",
+                question: "ما قيمة 8²؟",
+                options: ["16", "64", "10", "88"],
+                correct: 1,
+                difficulty: "سهل"
+            }
+        ];
+
+        // العناصر
+        const startScreen = document.getElementById('start-screen');
+        const testScreen = document.getElementById('test-screen');
+        const questionContainer = document.getElementById('question-container');
+        const scoreContainer = document.getElementById('score-container');
+        const questionNumberElement = document.getElementById('question-number');
+        const questionContentElement = document.getElementById('question-content');
+        const difficultyTag = document.getElementById('difficulty-tag');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackElement = document.getElementById('feedback');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreValueElement = document.getElementById('score-value');
+        const scoreMessageElement = document.getElementById('score-message');
+        const lessonTag = document.getElementById('lesson-tag');
+        const restartBtn = document.getElementById('restart-btn');
+        const starsContainer = document.getElementById('stars');
+        const startBtn = document.getElementById('start-btn');
+        const enableSoundBtn = document.getElementById('enable-sound');
+        const disableSoundBtn = document.getElementById('disable-sound');
+
+        // المتغيرات
+        let currentQuestion = 0;
+        let score = 0;
+        let soundEnabled = false;
+        let audioContext;
+        let selectedQuestions = [];
+
+        // اختيار 10 أسئلة عشوائية من المجموعة
+        function selectRandomQuestions() {
+            // خلط الأسئلة
+            const shuffled = [...questions].sort(() => Math.random() - 0.5);
+            // اختيار أول 10 أسئلة
+            selectedQuestions = shuffled.slice(0, 10);
+        }
+
+        // تهيئة الصوت
+        function initAudio() {
+            // إنشاء سياق صوتي
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        // تشغيل صوت
+        function playSound(type) {
+            if (!soundEnabled) return;
+            
+            try {
+                if (type === 'correct') {
+                    // صوت إجابة صحيحة
+                    speak("رائع يا صديقي");
+                    
+                    // صوت إضافي نغمة فرحة
+                    setTimeout(() => {
+                        playTone([523.25, 659.25, 783.99], 0.5); // نغمات C5, E5, G5
+                    }, 500);
+                    
+                } else if (type === 'wrong') {
+                    // صوت إجابة خاطئة
+                    speak("لا بأس حاول مرة اخرى");
+                    
+                    // صوت إضافي نغمة تحفيزية
+                    setTimeout(() => {
+                        playTone([392, 349.23, 329.63], 0.5); // نغمات G4, F4, E4
+                    }, 500);
+                }
+            } catch (e) {
+                console.log("خطأ في تشغيل الصوت:", e);
+            }
+        }
+
+        // تشغيل نغمات
+        function playTone(frequencies, duration) {
+            if (!audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            const currentTime = audioContext.currentTime;
+            
+            // تغيير الترددات مع الوقت
+            frequencies.forEach((freq, index) => {
+                oscillator.frequency.setValueAtTime(freq, currentTime + (index * 0.1));
+            });
+            
+            gainNode.gain.setValueAtTime(0.3, currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, currentTime + duration);
+            
+            oscillator.start();
+            oscillator.stop(currentTime + duration);
+        }
+
+        // النطق
+        function speak(text) {
+            if (!soundEnabled) return;
+            
+            if ('speechSynthesis' in window) {
+                // إيقاف أي كلام سابق
+                speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ar-SA';
+                utterance.rate = 0.9;
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+                
+                // البحث عن صوت عربي
+                const voices = speechSynthesis.getVoices();
+                const arabicVoice = voices.find(voice => 
+                    voice.lang.startsWith('ar') || 
+                    voice.name.includes('Arabic')
+                );
+                
+                if (arabicVoice) {
+                    utterance.voice = arabicVoice;
+                }
+                
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        // تمكين الصوت
+        function enableSound() {
+            soundEnabled = true;
+            enableSoundBtn.classList.add('active');
+            disableSoundBtn.classList.remove('active');
+            
+            // تفعيل السياق الصوتي
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+            
+            // اختبار الصوت
+            playTestSound();
+        }
+
+        // إيقاف الصوت
+        function disableSound() {
+            soundEnabled = false;
+            disableSoundBtn.classList.add('active');
+            enableSoundBtn.classList.remove('active');
+        }
+
+        // اختبار الصوت
+        function playTestSound() {
+            if (!soundEnabled) return;
+            
+            setTimeout(() => {
+                speak("الصوت مفعل، استمتع بالاختبار");
+            }, 300);
+        }
+
+        // تحميل السؤال
+        function loadQuestion() {
+            const q = selectedQuestions[currentQuestion];
+            lessonTag.textContent = q.lesson;
+            questionNumberElement.textContent = `سؤال ${currentQuestion + 1} من ${selectedQuestions.length}`;
+            questionContentElement.textContent = q.question;
+            
+            // تحديث علامة الصعوبة
+            difficultyTag.textContent = q.difficulty;
+            difficultyTag.className = `difficulty-tag ${q.difficulty === 'سهل' ? 'easy' : q.difficulty === 'متوسط' ? 'medium' : 'hard'}`;
+            
+            optionsContainer.innerHTML = '';
+            
+            ['أ', 'ب', 'ج', 'د'].forEach((label, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.setAttribute('data-index', index);
+                optionDiv.innerHTML = `
+                    <div class="option-label">${label}</div>
+                    <div>${q.options[index]}</div>
+                `;
+                
+                optionDiv.addEventListener('click', () => checkAnswer(index));
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            feedbackElement.style.display = 'none';
+            updateProgress();
+        }
+
+        // التحقق من الإجابة
+        function checkAnswer(selectedIndex) {
+            const q = selectedQuestions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            const isCorrect = selectedIndex === q.correct;
+            
+            // تعطيل جميع الخيارات
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+            
+            // تلوين الإجابات
+            options.forEach((opt, index) => {
+                if (index === q.correct) {
+                    opt.classList.add('correct');
+                } else if (index === selectedIndex && !isCorrect) {
+                    opt.classList.add('wrong');
+                }
+            });
+            
+            // إظهار التغذية الراجعة
+            feedbackElement.textContent = isCorrect ? "🎉 رائع! إجابة صحيحة" : "💡 لا بأس، حاول مرة أخرى";
+            feedbackElement.className = `feedback ${isCorrect ? 'correct' : 'wrong'}`;
+            feedbackElement.style.display = 'block';
+            
+            // تشغيل الصوت
+            playSound(isCorrect ? 'correct' : 'wrong');
+            
+            // إظهار النجوم للإجابة الصحيحة
+            if (isCorrect) {
+                score++;
+                showStars();
+            }
+            
+            // الانتقال للسؤال التالي
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < selectedQuestions.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 2000);
+        }
+
+        // تحديث شريط التقدم
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / selectedQuestions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // إظهار النتائج
+        function showResults() {
+            questionContainer.style.display = 'none';
+            scoreContainer.style.display = 'block';
+            scoreValueElement.textContent = `${score}/${selectedQuestions.length}`;
+            
+            const percentage = (score / selectedQuestions.length) * 100;
+            let message = "";
+            let speechMessage = "";
+            
+            if (percentage >= 90) {
+                message = "🏆 ممتاز! أنت خبير في الرياضيات!";
+                speechMessage = "ممتاز! أنت خبير في الرياضيات!";
+            } else if (percentage >= 70) {
+                message = "👍 جيد جداً! أداء رائع.";
+                speechMessage = "جيد جداً! أداء رائع.";
+            } else if (percentage >= 50) {
+                message = "👏 جيد! استمر في المذاكرة.";
+                speechMessage = "جيد! استمر في المذاكرة.";
+            } else {
+                message = "💪 حاول مرة أخرى، الممارسة تصنع الفرق!";
+                speechMessage = "حاول مرة أخرى، الممارسة تصنع الفرق!";
+            }
+            
+            scoreMessageElement.textContent = message;
+            progressBar.style.width = '100%';
+            
+            // إظهار مؤثرات النجاح والتحدث
+            if (soundEnabled) {
+                setTimeout(() => speak(speechMessage), 500);
+                
+                if (percentage >= 70) {
+                    setTimeout(() => {
+                        for (let i = 0; i < 30; i++) {
+                            showStars();
+                        }
+                    }, 1000);
+                }
+            }
+        }
+
+        // إظهار النجوم
+        function showStars() {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.textContent = '★';
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            star.style.animationDelay = `${Math.random() * 0.5}s`;
+            star.style.fontSize = `${Math.random() * 20 + 15}px`;
+            star.style.color = `hsl(${Math.random() * 60 + 40}, 100%, 50%)`;
+            starsContainer.appendChild(star);
+            
+            setTimeout(() => star.remove(), 1000);
+        }
+
+        // إعادة الاختبار
+        function restartTest() {
+            currentQuestion = 0;
+            score = 0;
+            selectRandomQuestions();
+            questionContainer.style.display = 'block';
+            scoreContainer.style.display = 'none';
+            loadQuestion();
+        }
+
+        // بدء الاختبار
+        function startTest() {
+            startScreen.style.display = 'none';
+            testScreen.classList.remove('hidden');
+            selectRandomQuestions();
+            initAudio();
+            loadQuestion();
+            
+            // رسالة ترحيب
+            if (soundEnabled) {
+                setTimeout(() => {
+                    speak("مرحباً بك في اختبار الرياضيات، حظاً موفقاً");
+                }, 500);
+            }
+        }
+
+        // إضافة المستمعين للأحداث
+        restartBtn.addEventListener('click', restartTest);
+        startBtn.addEventListener('click', startTest);
+        enableSoundBtn.addEventListener('click', enableSound);
+        disableSoundBtn.addEventListener('click', disableSound);
+
+        // تمكين الصوت افتراضياً
+        enableSound();
+
+        // تهيئة الصوت عند تفاعل المستخدم
+        document.addEventListener('click', () => {
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+        }, { once: true });
+
+        // تحديث الأصوات المتاحة
+        if ('speechSynthesis' in window) {
+            speechSynthesis.onvoiceschanged = () => {
+                // تحديث الأصوات عند توفرها
+            };
+        }
+    </script>
+</body>
+</html>
